@@ -1,90 +1,653 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BlockNest Store</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;font-family:system-ui,sans-serif;background:#10151f;color:#eef2f7;line-height:1.5}
-header,main,footer{max-width:1000px;margin:auto;padding:20px}
-header{display:flex;justify-content:space-between;align-items:center}
-a{color:#ffc857}
-h1{font-size:clamp(2rem,6vw,3.5rem);line-height:1.1;margin:30px 0 10px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
-.card{background:#1b2333;border:2px solid #2c3850;border-radius:8px;padding:18px}
-.price{font-size:1.4rem;color:#ffc857;font-weight:700}
-button{background:#ffc857;color:#10151f;border:0;border-radius:6px;padding:10px 18px;font-weight:700;cursor:pointer}
-dialog{background:#1b2333;color:#eef2f7;border:2px solid #ffc857;border-radius:10px;width:min(360px,92vw)}
-input{width:100%;padding:10px;margin:6px 0;border-radius:6px;border:1px solid #2c3850}
-dialog img{display:block;max-width:220px;width:100%;margin:10px auto}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BlockNest Store</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0f1a;
+      --card: rgba(18, 22, 40, 0.68);
+      --card-border: rgba(167, 139, 250, 0.28);
+      --purple: #8b5cf6;
+      --purple-light: #a78bfa;
+      --pink: #ec4899;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --gold: #fbbf24;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Background - Minecraft Cherry Blossom Sunset */
+    .bg {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background:
+        linear-gradient(180deg, 
+          rgba(15, 10, 30, 0.45) 0%, 
+          rgba(20, 12, 40, 0.65) 35%, 
+          rgba(11, 15, 26, 0.88) 70%,
+          rgba(11, 15, 26, 0.96) 100%),
+        url('https://media.wallpaperengine.space/posters/v1/cherry-grove-sniffer-sunset-minecraft.webp') center/cover no-repeat;
+      background-color: #1a1035;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background:
+        radial-gradient(ellipse 90% 50% at 50% -10%, rgba(236, 72, 153, 0.18), transparent 55%),
+        radial-gradient(ellipse 60% 40% at 85% 15%, rgba(251, 146, 60, 0.12), transparent 50%),
+        radial-gradient(ellipse 50% 30% at 15% 20%, rgba(139, 92, 246, 0.15), transparent 45%);
+      pointer-events: none;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(16px);
+      background: rgba(11, 15, 26, 0.75);
+      border-bottom: 1px solid rgba(139, 92, 246, 0.15);
+      padding: 14px 20px;
+    }
+
+    .header-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.15rem;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 1.2rem;
+      box-shadow: 0 0 20px rgba(34, 197, 94, 0.3);
+    }
+
+    .badge {
+      font-size: 0.7rem;
+      font-weight: 600;
+      background: linear-gradient(135deg, #8b5cf6, #ec4899);
+      color: white;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      text-decoration: none;
+      color: var(--text);
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+
+    .nav-btn:hover {
+      background: rgba(139, 92, 246, 0.2);
+      border-color: rgba(139, 92, 246, 0.4);
+    }
+
+    .nav-btn.primary {
+      background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+      border: none;
+      color: white;
+    }
+
+    .hero {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 48px 20px 30px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 32px;
+      align-items: start;
+    }
+
+    @media (min-width: 900px) {
+      .hero {
+        grid-template-columns: 1.1fr 0.9fr;
+        padding-top: 60px;
+      }
+    }
+
+    .hero-title {
+      font-size: clamp(2.4rem, 6vw, 3.6rem);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      margin-bottom: 16px;
+    }
+
+    .hero-title .highlight {
+      background: linear-gradient(135deg, #a78bfa, #ec4899, #f97316);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-desc {
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 480px;
+      margin-bottom: 28px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+      color: white;
+      box-shadow: 0 8px 24px rgba(139, 92, 246, 0.35);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(139, 92, 246, 0.45);
+    }
+
+    .btn-secondary {
+      background: rgba(255,255,255,0.08);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255,255,255,0.14);
+    }
+
+    .steps {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 20px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .step {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #8b5cf6, #ec4899);
+      color: white;
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+
+    .spotlight {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 22px;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.05);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .spotlight::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #8b5cf6, #ec4899, #f97316);
+    }
+
+    .spotlight-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .spotlight-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--gold);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .spotlight-product {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      margin-bottom: 18px;
+    }
+
+    .product-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(139,92,246,0.3), rgba(236,72,153,0.2));
+      border: 1px solid rgba(139,92,246,0.3);
+      display: grid;
+      place-items: center;
+      font-size: 1.8rem;
+      flex-shrink: 0;
+    }
+
+    .product-info h3 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .product-info p {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .featured-price {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(0,0,0,0.25);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+    }
+
+    .featured-price span {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .featured-price strong {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: #c4b5fd;
+    }
+
+    .shop-section {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 20px 20px 60px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 24px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(139, 92, 246, 0.2);
+      border-radius: var(--radius);
+      padding: 20px;
+      backdrop-filter: blur(16px);
+      transition: all 0.25s;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card:hover {
+      border-color: rgba(139, 92, 246, 0.5);
+      transform: translateY(-4px);
+      box-shadow: 0 16px 40px rgba(0,0,0,0.35);
+    }
+
+    .card-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: rgba(139, 92, 246, 0.15);
+      display: grid;
+      place-items: center;
+      font-size: 1.4rem;
+    }
+
+    .card h3 {
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    .price {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #c4b5fd;
+    }
+
+    .card .btn {
+      margin-top: auto;
+      width: 100%;
+      justify-content: center;
+      padding: 10px;
+      font-size: 0.9rem;
+    }
+
+    footer {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
+
+    footer a {
+      color: var(--purple-light);
+      text-decoration: none;
+      margin: 0 10px;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    dialog {
+      background: #141c30;
+      color: var(--text);
+      border: 1px solid rgba(139, 92, 246, 0.4);
+      border-radius: 20px;
+      width: min(380px, 94vw);
+      padding: 28px;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.6);
+    }
+
+    dialog::backdrop {
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(6px);
+    }
+
+    dialog h3 {
+      font-size: 1.25rem;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    dialog img {
+      display: block;
+      max-width: 220px;
+      width: 100%;
+      margin: 0 auto 16px;
+      border-radius: 12px;
+      background: white;
+      padding: 8px;
+    }
+
+    dialog input {
+      width: 100%;
+      padding: 12px 14px;
+      margin: 6px 0;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(0,0,0,0.3);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    dialog input:focus {
+      outline: none;
+      border-color: var(--purple);
+    }
+
+    dialog .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    dialog .btn-row .btn {
+      flex: 1;
+      justify-content: center;
+    }
+
+    #msg {
+      margin-top: 12px;
+      font-size: 0.9rem;
+      text-align: center;
+      min-height: 1.4em;
+    }
+
+    @media (max-width: 600px) {
+      .nav-links .nav-btn span { display: none; }
+      .hero-title { font-size: 2.1rem; }
+    }
+  </style>
 </head>
 <body>
-<header><strong>BlockNest Store</strong><a href="#shop">Shop</a></header>
-<main>
-<h1>🌍 Welcome to bolt_8848's World 🔥</h1>
-<p>Packs, builds and setup services. Pay with eSewa, then claim your order on Discord.</p>
-<p>1. Choose &nbsp; 2. Scan and pay &nbsp; 3. Open a Discord ticket with your proof</p>
-<h2 id="shop">Shop</h2>
-<div class="grid" id="grid"></div>
-</main>
-<footer style="text-align:center;">
-  <p>Questions or orders? Find us here:</p>
-  <p>
-    <a href="https://discord.com/users/1412970439151587431" target="_blank" rel="noopener" style="margin:0 12px;">Message me on Discord</a>
-    <a href="https://www.tiktok.com/@bolt_8848" target="_blank" rel="noopener" style="margin:0 12px;">TikTok: @bolt_8848</a>
-  </p>
-  <p>Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</p>
-</footer>
+  <div class="bg"></div>
 
-<dialog id="box">
-  <form id="form">
-    <h3 id="item"></h3>
-    <img src="qr.png" alt="eSewa QR code">
-    <input name="discord" placeholder="Your Discord username" required maxlength="40">
-    <input name="txn" placeholder="eSewa transaction code" required maxlength="40">
-    <button>Send order</button>
-    <button type="button" onclick="box.close()">Close</button>
-    <p id="msg"></p>
-  </form>
-</dialog>
+  <header>
+    <div class="header-inner">
+      <a href="/" class="logo">
+        <div class="logo-icon">🧊</div>
+        <span>BlockNest Store</span>
+        <span class="badge">MCP</span>
+      </a>
+      <div class="nav-links">
+        <a class="nav-btn" href="#howto">How to Buy</a>
+        <a class="nav-btn" href="https://discord.com/users/1412970439151587431" target="_blank" rel="noopener">Discord</a>
+        <a class="nav-btn primary" href="#shop">Shop</a>
+      </div>
+    </div>
+  </header>
 
-<script>
-// Change names and prices here AND in functions/order.js
-const products = [
-  ["texture","Custom texture pack",199],
-  ["schem","Schematic build",249],
-  ["discord","Discord server setup",299],
-  ["smp","SMP config",349],
-  ["web","Basic website",459]
-];
-let chosen;
-for (const [id,name,price] of products) {
-  const card = document.createElement("div");
-  card.className = "card";
-  card.innerHTML = `<h3>${name}</h3><p class="price">Rs. ${price}</p><button>Buy</button>`;
-  card.querySelector("button").onclick = () => {
-    chosen = id;
-    form.reset();
-    msg.textContent = "";
-    item.textContent = `${name} - Rs. ${price}`;
-    box.showModal();
-  };
-  grid.append(card);
-}
-form.onsubmit = async e => {
-  e.preventDefault();
-  msg.textContent = "Sending...";
-  const data = Object.fromEntries(new FormData(form));
-  try {
-    const res = await fetch("/order", {method:"POST", body:JSON.stringify({...data, product:chosen})});
-    if (!res.ok) throw new Error();
-    msg.textContent = "Order sent. Now open a Discord ticket with your payment screenshot.";
-  } catch {
-    msg.textContent = "Could not send. Please open a Discord ticket instead.";
-  }
-};
-</script>
+  <main>
+    <section class="hero">
+      <div>
+        <h1 class="hero-title">
+          Welcome to<br>
+          <span class="highlight">bolt_8848’s World</span> 🔥
+        </h1>
+        <p class="hero-desc">
+          Build and upgrade your Minecraft server with custom packs, builds, schematics, SMP configs and more. Pay easily with eSewa and claim your order on Discord.
+        </p>
+
+        <div class="hero-actions">
+          <a href="#shop" class="btn btn-primary">🛒 Explore Shop</a>
+          <a href="#howto" class="btn btn-secondary">ℹ️ How to Buy</a>
+        </div>
+
+        <div class="steps" id="howto">
+          <div class="step">
+            <span class="step-num">01</span>
+            <span><strong>SELECT</strong> — Choose a service</span>
+          </div>
+          <div class="step">
+            <span class="step-num">02</span>
+            <span><strong>PAY</strong> — Pay via eSewa App</span>
+          </div>
+          <div class="step">
+            <span class="step-num">03</span>
+            <span><strong>CLAIM</strong> — Get your order on Discord</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="spotlight">
+        <div class="spotlight-header">
+          <div class="spotlight-badge">⭐ TOP SPOTLIGHT</div>
+        </div>
+        <div class="spotlight-product">
+          <div class="product-icon">🏠</div>
+          <div class="product-info">
+            <h3>Schematic Build (Custom)</h3>
+            <p>Custom builds • High quality • Optimized</p>
+          </div>
+        </div>
+        <div class="featured-price">
+          <span>Featured Price</span>
+          <strong>Rs. 249</strong>
+        </div>
+        <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="openBuy('schem', 'Schematic build', 249)">
+          🛒 Buy Now — Rs. 249
+        </button>
+      </div>
+    </section>
+
+    <section class="shop-section" id="shop">
+      <h2 class="section-title">🛍️ Shop</h2>
+      <div class="grid" id="grid"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Questions or orders? Find us here:</p>
+    <p style="margin: 12px 0;">
+      <a href="https://discord.com/users/1412970439151587431" target="_blank" rel="noopener">Message me on Discord</a>
+      <a href="https://www.tiktok.com/@bolt_8848" target="_blank" rel="noopener">TikTok: @bolt_8848</a>
+    </p>
+    <p style="font-size:0.8rem; opacity:0.7;">Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</p>
+  </footer>
+
+  <dialog id="box">
+    <form id="form">
+      <h3 id="item"></h3>
+      <img src="qr.png" alt="eSewa QR code" onerror="this.style.display='none'">
+      <input name="discord" placeholder="Your Discord username" required maxlength="40">
+      <input name="txn" placeholder="eSewa transaction code" required maxlength="40">
+      <div class="btn-row">
+        <button type="submit" class="btn btn-primary">Send order</button>
+        <button type="button" class="btn btn-secondary" onclick="box.close()">Close</button>
+      </div>
+      <p id="msg"></p>
+    </form>
+  </dialog>
+
+  <script>
+    const products = [
+      { id: "texture", name: "Custom texture pack", price: 199, icon: "🎨" },
+      { id: "schem",   name: "Schematic build",     price: 249, icon: "🏠" },
+      { id: "discord", name: "Discord server setup", price: 299, icon: "💬" },
+      { id: "smp",     name: "SMP config",           price: 349, icon: "⚙️" },
+      { id: "web",     name: "Basic website",        price: 459, icon: "💻" }
+    ];
+
+    let chosen = null;
+    const grid = document.getElementById("grid");
+    const box  = document.getElementById("box");
+    const form = document.getElementById("form");
+    const item = document.getElementById("item");
+    const msg  = document.getElementById("msg");
+
+    function openBuy(id, name, price) {
+      chosen = id;
+      form.reset();
+      msg.textContent = "";
+      item.textContent = `${name} — Rs. ${price}`;
+      box.showModal();
+    }
+
+    products.forEach(p => {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = `
+        <div class="card-icon">${p.icon}</div>
+        <h3>${p.name}</h3>
+        <div class="price">Rs. ${p.price}</div>
+        <button class="btn btn-primary">🛒 Buy</button>
+      `;
+      card.querySelector("button").onclick = () => openBuy(p.id, p.name, p.price);
+      grid.append(card);
+    });
+
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      msg.textContent = "Sending...";
+      const data = Object.fromEntries(new FormData(form));
+      try {
+        const res = await fetch("/order", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...data, product: chosen })
+        });
+        if (!res.ok) throw new Error();
+        msg.textContent = "✅ Order sent! Now open a Discord ticket with your payment screenshot.";
+      } catch {
+        msg.textContent = "Could not send. Please open a Discord ticket instead.";
+      }
+    };
+  </script>
 </body>
 </html>
