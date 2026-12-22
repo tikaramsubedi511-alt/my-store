@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BlockNest Store</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:#10151f;color:#eef2f7;line-height:1.5}
+header,main,footer{max-width:1000px;margin:auto;padding:20px}
+header{display:flex;justify-content:space-between;align-items:center}
+a{color:#ffc857}
+h1{font-size:clamp(2rem,6vw,3.5rem);line-height:1.1;margin:30px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.card{background:#1b2333;border:2px solid #2c3850;border-radius:8px;padding:18px}
+.price{font-size:1.4rem;color:#ffc857;font-weight:700}
+button{background:#ffc857;color:#10151f;border:0;border-radius:6px;padding:10px 18px;font-weight:700;cursor:pointer}
+dialog{background:#1b2333;color:#eef2f7;border:2px solid #ffc857;border-radius:10px;width:min(360px,92vw)}
+input{width:100%;padding:10px;margin:6px 0;border-radius:6px;border:1px solid #2c3850}
+dialog img{display:block;max-width:220px;width:100%;margin:10px auto}
+</style>
+</head>
+<body>
+<header><strong>BlockNest Store</strong><a href="#shop">Shop</a></header>
+<main>
+<h1>Build a better Minecraft server.</h1>
+<p>Packs, builds and setup services. Pay with eSewa, then claim your order on Discord.</p>
+<p>1. Choose &nbsp; 2. Scan and pay &nbsp; 3. Open a Discord ticket with your proof</p>
+<h2 id="shop">Shop</h2>
+<div class="grid" id="grid"></div>
+</main>
+<footer>Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</footer>
+
+<dialog id="box">
+  <form id="form">
+    <h3 id="item"></h3>
+    <img src="qr.png" alt="eSewa QR code">
+    <input name="discord" placeholder="Your Discord username" required maxlength="40">
+    <input name="txn" placeholder="eSewa transaction code" required maxlength="40">
+    <button>Send order</button>
+    <button type="button" onclick="box.close()">Close</button>
+    <p id="msg"></p>
+  </form>
+</dialog>
+
+<script>
+// Change names and prices here AND in functions/order.js
+const products = [
+  ["texture","Custom texture pack",199],
+  ["schem","Schematic build",249],
+  ["discord","Discord server setup",299],
+  ["smp","SMP config",349],
+  ["web","Basic website",459]
+];
+let chosen;
+for (const [id,name,price] of products) {
+  const card = document.createElement("div");
+  card.className = "card";
+  card.innerHTML = `<h3>${name}</h3><p class="price">Rs. ${price}</p><button>Buy</button>`;
+  card.querySelector("button").onclick = () => {
+    chosen = id;
+    form.reset();
+    msg.textContent = "";
+    item.textContent = `${name} - Rs. ${price}`;
+    box.showModal();
+  };
+  grid.append(card);
+}
+form.onsubmit = async e => {
+  e.preventDefault();
+  msg.textContent = "Sending...";
+  const data = Object.fromEntries(new FormData(form));
+  try {
+    const res = await fetch("/order", {method:"POST", body:JSON.stringify({...data, product:chosen})});
+    if (!res.ok) throw new Error();
+    msg.textContent = "Order sent. Now open a Discord ticket with your payment screenshot.";
+  } catch {
+    msg.textContent = "Could not send. Please open a Discord ticket instead.";
+  }
+};
+</script>
+</body>
+</html>
