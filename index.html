@@ -603,8 +603,12 @@
       { id: "schem",   name: "Schematic build",     price: 249, icon: "🏠" },
       { id: "discord", name: "Discord server setup", price: 299, icon: "💬" },
       { id: "smp",     name: "SMP config",           price: 349, icon: "⚙️" },
-      { id: "web",     name: "Basic website",        price: 459, icon: "💻" }
+            { id: "web",     name: "Basic website",        price: 459, icon: "💻" },
+      { id: "video",   name: "Video making (per video)", price: 150, icon: "🎬" }
     ];
+    
+      
+    
 
     let chosen = null;
     const grid = document.getElementById("grid");
@@ -633,8 +637,8 @@
       card.querySelector("button").onclick = () => openBuy(p.id, p.name, p.price);
       grid.append(card);
     });
-
     form.onsubmit = async (e) => {
+    
       e.preventDefault();
       msg.textContent = "Sending...";
       const data = Object.fromEntries(new FormData(form));
@@ -653,3 +657,4 @@
   </script>
 </body>
 </html>
+        
